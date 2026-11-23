@@ -1,14 +1,17 @@
 # OpenRecruiter
 
-**A recruiter that lives on your laptop and texts your phone.**
+A job-search agent that runs on your laptop and texts your phone. It applies one job at a time, and only after you say yes.
 
 I hate filling in job applications, so I automated the whole thing and made an
 agent I text to get it done.
 
-**130 applications. 5 interviews. I have not filled out a single one myself.**
+My own version of this runs in my private repo and applies for me. This is the
+open version I rebuilt from it in September 2026. Fair warning: it hasn't
+submitted to a real employer yet. Out of the box it applies against a local mock
+form, and the section on real submissions below says why.
 
-It runs on my laptop and texts my phone. Always working. Six months of toying
-with it, and it is open source and free.
+Most of this code was written by Claude Code agents I run. I picked what got
+built and set the tests it had to pass. Open source and free.
 
 ---
 
@@ -142,8 +145,8 @@ A few things it deliberately will not do:
 - **It will not page you at 3am.** You text it `go` and it hands you the top of
   your queue. Sessions start on your side.
 
-This is built for fewer, better-targeted applications with a real record of what
-happened to each one. Spraying is the thing it is designed not to do.
+It's built for fewer, better-targeted applications, with a record of what
+happened to each one.
 
 **Real submissions are off until you turn them on.** Out of the box the apply
 path runs against a local mock so you can watch the whole loop safely. When you
@@ -161,10 +164,10 @@ posting into the dark, so this has not submitted to a real employer yet.
 
 ## The tests try to break themselves
 
-Most test suites in this category are decoration. So `selftest` runs the suite,
-then deliberately breaks the engine eight ways and checks the suite goes red each
-time. A break that survives is reported as a failure, because a suite that passes
-with its invariant gone is worse than no suite.
+I wanted proof the tests would catch a real mistake. So `selftest` runs the
+suite, then breaks the engine on purpose eight ways and checks the suite goes red
+each time. If a break survives, selftest reports a failure. Today it catches all
+8.
 
 ```
   [KILLED] weighting deleted
@@ -197,20 +200,20 @@ perfectly. If you already have a clean structured bank, use `import` instead.
 
 ## Roadmap
 
-| | |
+| Status | Item |
 |---|---|
-| ✅ | verification engine, texting layer, self-breaking test suite |
-| ✅ | experience bank, with per-file confidence and conflict detection |
-| ✅ | intake interview, then a pipeline you edit and confirm |
-| ✅ | one-at-a-time work loop, paced against your actual Claude usage |
-| ✅ | apply and read the confirmation back, against a local mock |
-| ✅ | resume upload, session cookies, and the form's own hidden fields |
-| ✅ | localhost dashboard, token gated and loopback only |
-| ✅ | outcomes recorded by code, so "does the score predict anything" is answerable |
-| ◻ | intake that survives a two column PDF |
-| ◻ | refine goals by text, dictate an essay |
-| ◻ | a form rendered by JavaScript, which this still cannot read |
-| ◻ | a verified submit to a real employer |
+| Done | verification engine, texting layer, self-breaking test suite |
+| Done | experience bank, with per-file confidence and conflict detection |
+| Done | intake interview, then a pipeline you edit and confirm |
+| Done | one-at-a-time work loop, paced against your actual Claude usage |
+| Done | apply and read the confirmation back, against a local mock |
+| Done | resume upload, session cookies, and the form's own hidden fields |
+| Done | localhost dashboard, token gated and loopback only |
+| Done | outcomes recorded by code, so "does the score predict anything" is answerable |
+| Not yet | intake that survives a two column PDF |
+| Not yet | refine goals by text, dictate an essay |
+| Not yet | a form rendered by JavaScript, which this still cannot read |
+| Not yet | a verified submit to a real employer |
 
 ---
 
@@ -220,9 +223,8 @@ The verification engine is pulled out of
 [recruit-copilot](https://github.com/jddavenportOpen/recruit-copilot), which has
 no submit path at all and argues that case at length.
 
-This one adds a submit path and keeps every condition that repo put on it. The
-argument there was never against applying. It was against applying without a
-gate.
+This one adds a submit path and keeps every condition that repo put on it. I
+was fine with applying. I wanted a gate in front of it.
 
 Clone it, fork it, steal pieces, have some fun with it.
 
