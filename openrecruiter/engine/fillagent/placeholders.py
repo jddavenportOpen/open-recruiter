@@ -45,6 +45,15 @@ def used_placeholders(text: str) -> set[str]:
     return set(_TOKEN.findall(str(text or "")))
 
 
+def _render(value) -> str:
+    """str(True) == "True" is not a word any form expects for a checkbox-shaped fact (the same anti-
+    pattern openrecruiter/apply.py's `_committed`/`wire()` already refuse for a typed form field) --
+    a bool hard fact renders as Yes/No instead."""
+    if isinstance(value, bool):
+        return "Yes" if value else "No"
+    return str(value)
+
+
 def substitute(text: str, bank: dict) -> tuple[str, set[str]]:
     """(final_text, unresolved) -- every `{key}` in `text` replaced with `bank[key]` when `key` is a known
     HARD field and present in `bank`; a token that is neither is left untouched and reported in
@@ -53,8 +62,8 @@ def substitute(text: str, bank: dict) -> tuple[str, set[str]]:
 
     def _sub(m: re.Match) -> str:
         key = m.group(1)
-        if key in HARD_FIELDS and key in bank and bank[key] not in (None, ""):
-            return str(bank[key])
+        if key in HARD_FIELDS and key in bank and bank[key] is not None and bank[key] != "":
+            return _render(bank[key])
         unresolved.add(key)
         return m.group(0)
 

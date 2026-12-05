@@ -112,3 +112,49 @@ def test_fill_step_enforces_context_budget_by_truncating_posting_text():
     result = loop.fill_step(job, fields, BANK, model_key="haiku-5.5", _complete=_fake_complete(reply))
     assert result.context_tokens <= providers_mod.CONTEXT_BUDGET_TOKENS
     assert result.truncated
+
+
+def test_fill_step_renders_a_boolean_answer_as_yes_no_not_python_bool_str():
+    fields = [FormField(id=0, label="Willing to relocate?", kind="boolean", options=("Yes", "No"))]
+    reply = json.dumps([{"id": 0, "value": False}])
+    result = loop.fill_step(JOB, fields, BANK, model_key="haiku-5.5", _complete=_fake_complete(reply))
+    assert result.outcomes[0].value == "No"
+
+
+def test_fill_step_parks_a_closed_kind_field_with_no_options_on_record():
+    fields = [FormField(id=0, label="Willing to relocate?", kind="select", options=())]
+    reply = json.dumps([{"id": 0, "value": "Yes"}])
+    result = loop.fill_step(JOB, fields, BANK, model_key="haiku-5.5", _complete=_fake_complete(reply))
+    assert result.outcomes[0].origin == "parked"
+    assert "no options on record" in result.outcomes[0].park_reason
+
+
+def test_fill_step_accepts_ids_that_are_floats_or_numeric_strings():
+    fields = [FormField(id=0, label="Why this role?", kind="textarea")]
+    reply = json.dumps([{"id": 0.0, "value": "an answer with no claims"}])
+    result = loop.fill_step(JOB, fields, BANK, model_key="haiku-5.5", _complete=_fake_complete(reply))
+    assert result.outcomes[0].origin == "model"
+
+
+def test_fill_step_handles_a_bracket_inside_a_json_string_value():
+    fields = [FormField(id=0, label="Why this role?", kind="textarea")]
+    reply = '[{"id": 0, "value": "see the [attached] cover letter, no claims here"}]'
+    result = loop.fill_step(JOB, fields, BANK, model_key="haiku-5.5", _complete=_fake_complete(reply))
+    assert result.outcomes[0].origin == "model"
+
+
+def test_fill_step_rejects_an_unknown_model_key_without_crashing():
+    fields = [FormField(id=0, label="Why this role?", kind="textarea")]
+    result = loop.fill_step(JOB, fields, BANK, model_key="not-a-real-model")
+    assert result.outcomes[0].origin == "parked"
+    assert "PRICING" in result.error
+
+
+def test_fill_step_shrinks_facts_when_the_sheet_not_the_posting_is_oversized():
+    fields = [FormField(id=0, label="Why this role?", kind="textarea")]
+    reply = json.dumps([{"id": 0, "value": "an answer with no claims"}])
+    huge_facts = "line of facts. " * 20_000     # ~300k chars, posting_text stays tiny
+    result = loop.fill_step(JOB, fields, BANK, model_key="haiku-5.5", facts=huge_facts,
+                             _complete=_fake_complete(reply))
+    assert result.context_tokens <= providers_mod.CONTEXT_BUDGET_TOKENS
+    assert any("facts text cut" in t for t in result.truncated)

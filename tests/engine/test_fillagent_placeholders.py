@@ -27,3 +27,10 @@ def test_substitute_reports_an_unknown_token_and_leaves_it_untouched():
 def test_substitute_reports_a_known_field_name_with_no_value_on_record():
     text, unresolved = P.substitute("Reach me at {phone}.", {})
     assert "{phone}" in text and unresolved == {"phone"}
+
+
+def test_substitute_renders_a_boolean_hard_fact_as_yes_no():
+    text, unresolved = P.substitute("Sponsorship needed: {sponsorship_needed}.", {"sponsorship_needed": False})
+    assert text == "Sponsorship needed: No." and unresolved == set()
+    text2, _ = P.substitute("Sponsorship needed: {sponsorship_needed}.", {"sponsorship_needed": True})
+    assert text2 == "Sponsorship needed: Yes."

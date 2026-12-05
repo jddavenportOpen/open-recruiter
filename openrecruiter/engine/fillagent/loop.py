@@ -2,6 +2,13 @@
 could not resolve from the bank outright -- free text and judgment-based soft questions, never a field a
 deterministic lookup already answered.
 
+`bank` here is the fill-agent's own shape -- a flat dict of named facts (phone, work_authorization,
+jobs_history, education, ...) consumed by placeholders.py and render_sheet(). It is a DIFFERENT shape
+from `openrecruiter.apply.answer_for`'s bank (a Q&A-keyed lookup table), serving a different purpose:
+`answer_for` resolves a question by exact/alias match before this module ever runs; this module's bank
+supplies facts for the QUESTIONS answer_for could not resolve. A caller that needs both (the real
+product will) adapts one into the other -- no such adapter exists in this package yet.
+
 Default posture is req 8a / PRD decision 7, not Railgun's: "new-user default is strict, bank-only... never
 for attestations." Railgun's cook_brief carries JD's own standing ruling to answer screening questions "as
 the employer intends" even when the record does not literally support it -- that ruling is JD's, made for
@@ -63,8 +70,10 @@ def _closest_essays(fields: list, essays: list, limit: int = 3) -> list:
     if not essays:
         return []
     want = _flat_keywords(" ".join(f.label for f in fields))
-    scored = sorted(essays, key=lambda e: -len(want & _flat_keywords(e.get("label", ""))))
-    return scored[:limit]
+    scored = [(len(want & _flat_keywords(e.get("label", ""))), e) for e in essays]
+    scored = [(n, e) for n, e in scored if n > 0]      # no shared keyword: not "closest", just irrelevant
+    scored.sort(key=lambda t: -t[0])
+    return [e for _, e in scored[:limit]]
 
 
 def render_sheet(bank: dict, *, jobs_history: tuple = (), education: tuple = (), skills=None,
@@ -114,24 +123,39 @@ def render_user_prompt(job: dict, fields: list, sheet: str, *, posting_chars: in
 
 
 def estimate_tokens(text: str) -> int:
-    """A conservative (rounds up) stdlib-only estimate: ~1 token per 3.5 characters, close to GPT/Claude's
-    real ratio for English prose and safely over it for dense JSON. Good enough for a 35k BUDGET gate --
-    not a billing number (providers.CompletionResult.input_tokens, from the API's own usage block, is the
-    number that ever appears in a cost calculation)."""
-    return max(1, int(len(text) / 3.5))
+    """A conservative (rounds up -- ceiling division, not truncation) stdlib-only estimate: ~1 token per
+    3.5 characters, close to GPT/Claude's real ratio for English prose and safely over it for dense JSON.
+    Good enough for a 35k BUDGET gate -- not a billing number (providers.CompletionResult.input_tokens,
+    from the API's own usage block, is the number that ever appears in a cost calculation)."""
+    return max(1, -(-len(text) // 4))  # ceil(len/3.5) rounded further down to 4 chars/token: extra margin
 
 
 def _extract_json_array(text: str):
-    text = str(text or "").strip()
-    text = re.sub(r"^```[a-zA-Z]*\n?|```$", "", text.strip())
+    text = re.sub(r"^```[a-zA-Z]*\n?|```$", "", str(text or "").strip()).strip()
+    try:
+        obj = json.loads(text)
+        return obj if isinstance(obj, list) else None
+    except ValueError:
+        pass
     start = text.find("[")
     if start < 0:
         return None
-    depth = 0
+    depth, in_str, escape = 0, False, False
     for i in range(start, len(text)):
-        if text[i] == "[":
+        ch = text[i]
+        if in_str:
+            if escape:
+                escape = False
+            elif ch == "\\":
+                escape = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+        elif ch == "[":
             depth += 1
-        elif text[i] == "]":
+        elif ch == "]":
             depth -= 1
             if depth == 0:
                 try:
@@ -146,10 +170,19 @@ def _verify_one(field, answer: dict, sheet: str, bank: dict) -> FillOutcome:
     if answer.get("park"):
         return FillOutcome(field.id, label, "parked", park_reason=str(answer["park"])[:200])
     value = answer.get("value")
+    if isinstance(value, bool):
+        # str(True) == "True" is not a word any form expects -- the same anti-pattern apply.py's
+        # _committed()/wire() already refuse elsewhere in this codebase (review finding, PR #1).
+        value = "Yes" if value else "No"
     if value in (None, "", []):
         return FillOutcome(field.id, label, "blank", park_reason="the model left it blank")
 
-    if field.options:
+    closed = field.kind in ("select", "multi_select", "boolean") or bool(field.options)
+    if closed:
+        if not field.options:
+            return FillOutcome(field.id, label, "parked",
+                                park_reason="a closed-option field has no options on record to check "
+                                             "the answer against")
         opts = {o.lower(): o for o in field.options}
         picks = value if isinstance(value, list) else [value]
         resolved = [opts.get(str(p).strip().lower()) for p in picks]
@@ -167,7 +200,7 @@ def _verify_one(field, answer: dict, sheet: str, bank: dict) -> FillOutcome:
 
     text = " / ".join(map(str, value)) if isinstance(value, list) else str(value)
     if re.search(r"salary|compensation|\bpay\b|\bctc\b", label, re.I) and re.search(r"\d", text) and \
-            "{salary_expectation}" not in text and "{salary" not in text:
+            "{salary" not in text:
         return FillOutcome(field.id, label, "parked", park_reason="a salary answer with a bare number "
                                                                     "(must use the placeholder or park)")
     final_text, unresolved = P.substitute(text, bank)
@@ -196,13 +229,15 @@ def fill_step(job: dict, fields: list, bank: dict, *, model_key: str, jobs_histo
     """`_complete` is an injection seam for tests (a fake that never hits the network); real callers
     never pass it and get `providers.complete`."""
     complete = _complete or providers.complete
-    spec = providers.PRICING[model_key]
     result = StepResult(model=model_key)
     if not fields:
         return result
+    if model_key not in providers.PRICING:
+        result.error = f"no such model_key {model_key!r} in providers.PRICING"
+        result.outcomes = [FillOutcome(f.id, f.label, "parked", park_reason=result.error) for f in fields]
+        return result
+    spec = providers.PRICING[model_key]
 
-    sheet = render_sheet(bank, jobs_history=jobs_history, education=education, skills=skills,
-                          facts=facts, fields=tuple(fields), essays=essays)
     truncated = []
     posting_chars = 2500
     posting_len = len(str(job.get("posting_text") or ""))
@@ -210,12 +245,29 @@ def fill_step(job: dict, fields: list, bank: dict, *, model_key: str, jobs_histo
         truncated.append(f"posting text ({posting_len} chars) cut to {posting_chars} chars (the "
                           f"default cap -- noted even when the budget below is never threatened, per "
                           f"the no-silent-truncation rule)")
+    facts_chars = len(str(facts or ""))
+    sheet = render_sheet(bank, jobs_history=jobs_history, education=education, skills=skills,
+                          facts=facts, fields=tuple(fields), essays=essays)
     user = render_user_prompt(job, fields, sheet, posting_chars=posting_chars)
     ctx_tokens = estimate_tokens(SYSTEM_PROMPT) + estimate_tokens(user)
+    # Pass 1: shrink the posting text -- usually the single biggest, least load-bearing block.
     while ctx_tokens > providers.CONTEXT_BUDGET_TOKENS and posting_chars > 0:
         posting_chars = max(0, posting_chars - 1000)
         truncated.append(f"posting text cut further, to {posting_chars} chars, to hold the "
                           f"{providers.CONTEXT_BUDGET_TOKENS}-token budget")
+        user = render_user_prompt(job, fields, sheet, posting_chars=posting_chars)
+        ctx_tokens = estimate_tokens(SYSTEM_PROMPT) + estimate_tokens(user)
+    # Pass 2: the posting is already empty and the budget is STILL blown -- the sheet itself (usually
+    # `facts`, the one unbounded free-form field render_sheet accepts) is the oversized part. Shrinking
+    # it here, not just the posting, is what makes the 35k budget an enforced cap rather than a number
+    # this function merely reports after the fact (review finding, PR #1).
+    while ctx_tokens > providers.CONTEXT_BUDGET_TOKENS and facts_chars > 0:
+        facts_chars = max(0, facts_chars - 2000)
+        truncated.append(f"applicant facts text cut to {facts_chars} chars to hold the "
+                          f"{providers.CONTEXT_BUDGET_TOKENS}-token budget (the posting was already "
+                          f"cut to 0)")
+        sheet = render_sheet(bank, jobs_history=jobs_history, education=education, skills=skills,
+                              facts=str(facts or "")[:facts_chars], fields=tuple(fields), essays=essays)
         user = render_user_prompt(job, fields, sheet, posting_chars=posting_chars)
         ctx_tokens = estimate_tokens(SYSTEM_PROMPT) + estimate_tokens(user)
     result.context_tokens = ctx_tokens
@@ -249,7 +301,14 @@ def fill_step(job: dict, fields: list, bank: dict, *, model_key: str, jobs_histo
                                                      "even after one repair turn") for f in fields]
         return result
 
-    by_id = {a.get("id"): a for a in parsed if isinstance(a, dict) and isinstance(a.get("id"), int)}
+    by_id = {}
+    for a in parsed:
+        if not isinstance(a, dict):
+            continue
+        try:
+            by_id[int(a["id"])] = a
+        except (KeyError, TypeError, ValueError):
+            continue
     for f in fields:
         a = by_id.get(f.id)
         if a is None:

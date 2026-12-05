@@ -155,7 +155,11 @@ def _post_json(url: str, headers: dict, body: dict, *, timeout: float = DEFAULT_
                                            "User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8", "replace"))
+            raw = resp.read().decode("utf-8", "replace")
+        try:
+            return json.loads(raw)
+        except ValueError as e:
+            raise ProviderError(f"non-JSON 200 from {url.split('?')[0]}: {raw[:300]!r}") from e
     except urllib.error.HTTPError as e:
         detail = e.read().decode("utf-8", "replace")[:800]
         raise ProviderError(f"HTTP {e.code} from {url.split('?')[0]}: {detail}") from e
@@ -222,6 +226,11 @@ def _call_gemini(spec: ModelSpec, system: str, user: str, *, max_tokens: int) ->
     cands = out.get("candidates") or []
     parts = (cands[0].get("content") or {}).get("parts") or [] if cands else []
     text = "".join(p.get("text", "") for p in parts)
+    if not text:
+        finish = cands[0].get("finishReason") if cands else out.get("promptFeedback", {}).get("blockReason")
+        if finish and finish != "STOP":
+            raise ProviderError(f"Gemini returned no text, finishReason={finish!r} "
+                                 f"(a safety/recitation/length block, not a parse failure)")
     u = out.get("usageMetadata") or {}
     return CompletionResult(
         text=text, input_tokens=int(u.get("promptTokenCount") or 0),
@@ -250,12 +259,17 @@ def _call_openrouter(spec: ModelSpec, system: str, user: str, *, max_tokens: int
     text = ((out.get("choices") or [{}])[0].get("message") or {}).get("content") or ""
     u = out.get("usage") or {}
     cached = int((u.get("prompt_tokens_details") or {}).get("cached_tokens") or 0)
-    input_tok = max(int(u.get("prompt_tokens") or 0) - cached, 0)
+    # OpenRouter's documented usage schema has no cache-WRITE field as of 2026-12-05; read one
+    # defensively in case a future response includes it, rather than hardcoding 0 and silently
+    # undercounting an Anthropic cache-write charge on the only route this estate has to Claude today.
+    cache_write = int(u.get("cache_creation_input_tokens") or (u.get("prompt_tokens_details") or {}).get(
+        "cache_write_tokens") or 0)
+    input_tok = max(int(u.get("prompt_tokens") or 0) - cached - cache_write, 0)
     return CompletionResult(
         text=text, input_tokens=input_tok, output_tokens=int(u.get("completion_tokens") or 0),
-        cache_write_tokens=0, cache_read_tokens=cached,
+        cache_write_tokens=cache_write, cache_read_tokens=cached,
         cost_usd=cost_of(spec, input_tokens=input_tok, output_tokens=int(u.get("completion_tokens") or 0),
-                          cache_read_tokens=cached),
+                          cache_write_tokens=cache_write, cache_read_tokens=cached),
         route_used="openrouter", latency_s=time.monotonic() - t0, raw=out)
 
 
