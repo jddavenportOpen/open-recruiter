@@ -38,7 +38,7 @@ from typing import Callable
 
 from ..apply import NEEDS_HUMAN, Answer, ApplyPacket, answer_for
 from .schema import (FieldSpec, FillStats, FormSchema, Question, is_decline_option,
-                     is_eeo_label, match_option)
+                     is_eeo_label, match_option, normalize_label)
 
 __all__ = ["GREENHOUSE_JOBS_URL", "parse_job_url", "schema_url", "parse_schema",
            "fetch_schema", "split_name", "identity_bank", "build_packet"]
@@ -189,17 +189,36 @@ def identity_bank(applicant_name: str = "", applicant_email: str = "",
 
 
 def _merge_banks(*banks) -> dict:
-    merged = []
+    """Later banks WIN for the same normalized question, rather than piling up
+    a second entry `answer_for` would then see as an unresolvable tie.
+
+    `identity_bank(...)` is always merged FIRST, the caller's own bank SECOND
+    -- a real fact bank that also happens to carry its own "Email" entry (a
+    reasonable thing for one to do) must not collide with the auto-generated
+    identity entry and block an otherwise fully-answerable required field.
+    Collapsing by normalized question text, keeping the LAST writer, is the
+    same "later wins" rule a human would expect from two sources of the same
+    fact; it is not a guess about which value is more correct, it is a
+    deliberate precedence order the caller controls by argument position.
+    """
+    by_qn: dict = {}
+    order: list = []
     for b in banks:
         if not isinstance(b, dict):
             continue
         raw = b.get("answers", b)
+        items = []
         if isinstance(raw, dict):
-            merged.extend({"id": k, **v} if isinstance(v, dict) else {"id": k, "value": v}
-                         for k, v in raw.items())
+            items = [dict(v, id=v.get("id", k)) if isinstance(v, dict) else {"id": k, "value": v}
+                    for k, v in raw.items()]
         elif isinstance(raw, list):
-            merged.extend(v for v in raw if isinstance(v, dict))
-    return {"answers": merged}
+            items = [v for v in raw if isinstance(v, dict)]
+        for it in items:
+            qn = normalize_label(str(it.get("question") or it.get("id") or ""))
+            if qn not in by_qn:
+                order.append(qn)
+            by_qn[qn] = it
+    return {"answers": [by_qn[qn] for qn in order]}
 
 
 def _answer_text(label: str, description: str, bank: dict, model) -> Answer:
@@ -222,8 +241,27 @@ def _answer_text(label: str, description: str, bank: dict, model) -> Answer:
 
 def _fill_select(field: FieldSpec, label: str, description: str, bank: dict, model,
                  *, multi: bool) -> tuple:
-    """`(Answer, used_model: bool)` for a select/multi_select field."""
+    """`(Answer, used_model: bool)` for a select/multi_select field.
+
+    `multi` gates ONE thing: whether a bank answer naming more than one
+    distinct option is an ambiguity this wire format cannot carry (a flat
+    `dict[str, str]`, one value per field name -- see `ApplyPacket.wire`) or
+    an outright error on a single-select. Picking just the first of several
+    intended selections and reporting the question as filled would silently
+    under-answer a real "select all that apply" question; refusing is the
+    same discipline `answer_for` already applies to an ambiguous free-text
+    match.
+    """
     text_answer = answer_for(label, bank)
+    if not text_answer.needs_human and multi:
+        parts = [p.strip() for p in re.split(r"[,;]", str(text_answer.value)) if p.strip()]
+        distinct_matches = {match_option(field.options, p) for p in parts
+                            if match_option(field.options, p) is not None}
+        if len(distinct_matches) > 1:
+            return Answer(NEEDS_HUMAN, reason=(
+                f"the bank answers {label!r} with more than one option ({text_answer.value!r}), "
+                f"and this multi-select question's wire format can only carry one value -- "
+                f"a human picks which")), False
     picked = (match_option(field.options, text_answer.value)
              if not text_answer.needs_human else None)
     used_model = False
@@ -254,17 +292,27 @@ def _fill_sensitive(question: Question, bank: dict) -> Answer:
     """EEO/self-ID questions: only a bank entry the human explicitly set, or
     the form's own decline option. NEVER the model -- there is no honest way
     for a model to infer someone's race, gender, veteran or disability status,
-    and the hard rule against attestation answers applies hardest here."""
+    and the hard rule against attestation answers applies hardest here.
+
+    A CONFIRMED bank answer that does not match any option on THIS form is
+    not the same fact as "the bank has nothing" -- it must defer to a human
+    rather than silently falling through to the decline option, which would
+    discard a real, honestly-given answer with no trace of having done so.
+    """
     field = question.primary
     if field is None:
         return Answer(NEEDS_HUMAN, reason="sensitive question has no answerable field")
     text_answer = answer_for(question.label, bank)
     if not text_answer.needs_human:
-        picked = match_option(field.options, text_answer.value) if field.options else None
-        if picked is not None:
-            return Answer(picked[1], source=text_answer.source, reason=f"matched option {picked[0]!r}")
         if not field.options:
             return text_answer
+        picked = match_option(field.options, text_answer.value)
+        if picked is not None:
+            return Answer(picked[1], source=text_answer.source, reason=f"matched option {picked[0]!r}")
+        return Answer(NEEDS_HUMAN, reason=(
+            f"the bank answered this self-ID question as {text_answer.value!r}, but no "
+            f"option on this form matches it -- a human resolves it, it is never silently "
+            f"declined in place of a real answer"))
     decline = next((lbl_val for lbl_val in field.options if is_decline_option(lbl_val[0])), None)
     if decline is not None:
         return Answer(decline[1], source="decline-default",

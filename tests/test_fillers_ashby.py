@@ -176,6 +176,45 @@ class PlanFillTests(unittest.TestCase):
         by_key = {a.field_path: a for a in plan.actions}
         self.assertEqual(by_key["_systemfield_name"].verb, "needs_human")
 
+    def test_eeo_question_with_a_confirmed_but_unmatched_answer_defers_never_declines(self):
+        # Regression: a confirmed answer matching no option on this form must
+        # defer to a human, never silently fall through to the decline option.
+        bank = {"answers": [{"id": "gender", "question": "What is your gender identity?",
+                            "value": "Non-conforming"}]}
+        plan, stats = ab.plan_fill(self.schema, bank=bank)
+        by_key = {a.field_path: a for a in plan.actions}
+        gender = by_key["8d7dcc65-3a0b-476a-b679-574b869780bb"]
+        self.assertEqual(gender.verb, "needs_human")
+        self.assertNotIn("8d7dcc65-3a0b-476a-b679-574b869780bb", stats.decline_selected)
+
+    def test_merging_an_email_bank_entry_with_identity_bank_does_not_collide(self):
+        bank = {"answers": [{"id": "email2", "question": "Email", "value": "jane@example.com"}]}
+        plan, _stats = ab.plan_fill(self.schema, applicant_email="jane@example.com", bank=bank)
+        by_key = {a.field_path: a for a in plan.actions}
+        self.assertEqual(by_key["_systemfield_email"].verb, "fill")
+        self.assertEqual(by_key["_systemfield_email"].value, "jane@example.com")
+
+    def test_a_native_select_control_is_chosen_not_checked(self):
+        rows = _load_rows() + [{
+            "fieldPath": "country_select", "label": "Which country are you located in?",
+            "required": True, "kind": "select",
+            "options": [{"label": "United States", "id": "US"}, {"label": "Canada", "id": "CA"}],
+            "controlId": "country_select_el",
+        }]
+        schema = ab.extract_schema(rows)
+        bank = {"answers": [{"id": "c", "question": "Which country are you located in?",
+                            "value": "United States"}]}
+        plan, _stats = ab.plan_fill(schema, bank=bank)
+        by_key = {a.field_path: a for a in plan.actions}
+        action = by_key["country_select"]
+        self.assertEqual(action.verb, "choose")
+        self.assertEqual(action.control_id, "country_select_el")   # the <select>'s OWN id
+        self.assertEqual(action.value, "US")                        # the option's value
+
+        page = FillPageTests.FakePage()
+        ab.fill_page(page, plan)
+        self.assertIn(("select_option", "#country_select_el", "US"), page.calls)
+
 
 class FillPageTests(unittest.TestCase):
     """`fill_page` drives a duck-typed `page` -- a fake here, never a real
@@ -195,6 +234,9 @@ class FillPageTests(unittest.TestCase):
 
         def set_input_files(self, path):
             self.recorder.append(("set_input_files", self.selector, path))
+
+        def select_option(self, value=None):
+            self.recorder.append(("select_option", self.selector, value))
 
     class FakePage:
         def __init__(self):

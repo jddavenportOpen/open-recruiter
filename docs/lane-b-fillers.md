@@ -89,3 +89,35 @@ GENERIC fact bank (not tuned per posting). Results:
   `_required_` substring). A redesign breaks it; it will fail LOUD (empty/partial
   schema reported in stats, never a silent wrong fill) because nothing here guesses past
   a missing selector.
+
+
+## Independent xhigh review, before merge
+
+An independent `/code-review xhigh` pass (required by the common brief: this touches
+truthfulness and EEO handling) found and this patch fixed, all before merge:
+
+1. **Greenhouse + Ashby**: a sensitive/EEO question with a CONFIRMED bank answer that
+   matched no option on the real form silently fell through to the decline option,
+   discarding a real answer with no trace. Now defers to a human instead.
+2. **`_merge_banks`**: a caller's own bank entry for "Email"/"Name" collided with the
+   auto-generated identity-bank entry, making `answer_for` see two exact matches and
+   refuse an otherwise fully-answerable required field. Later banks now win by
+   normalized question text (the caller's bank always passed second, so it wins).
+3. **`normalize_label`**: turned "U.S." into "u s" (a space, not a deletion), so it
+   never equalled "US". Periods are now dropped outright.
+4. **Ashby**: a native `<select>` and a radiogroup were collapsed into the same engine
+   kind, so `fill_page` called `.check()` on a dropdown and looked up a CSS id equal to
+   an option VALUE rather than a real DOM id. Native selects now get their own kind and
+   a `"choose"` verb (`select_option(value=...)`).
+5. **Greenhouse `multi_select`**: the `multi` flag was accepted but never read, so a
+   bank answer naming more than one option silently kept only one and reported the
+   question as filled. Now defers to a human when more than one distinct option matches
+   (the wire format genuinely cannot carry two values under one key — see Known
+   limitations).
+6. **`EEO_LABEL_RE`**: did not match the plain phrasing "What is your gender?" (only
+   "gender identity" or a label starting with "gender"). Broadened to `\bgender\b`.
+
+All six are now regression-tested (`test_*_defers_never_declines`,
+`test_merging_an_email_bank_entry...`, `test_a_native_select_control_is_chosen...`,
+`test_multi_select_with_more_than_one_matched_option...`,
+`test_abbreviation_with_periods_now_matches`). Full suite: 702/702 passing.

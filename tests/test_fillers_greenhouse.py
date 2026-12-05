@@ -314,6 +314,76 @@ class BuildPacketTests(unittest.TestCase):
         self.assertNotIn("demo_race2", packet.wire())
         self.assertIn("demo_race2", stats.needs_human)
 
+    def test_sensitive_question_with_a_confirmed_but_unmatched_answer_defers_never_declines(self):
+        # Regression: a confirmed answer that matches no option on THIS form
+        # must never silently fall through to the decline option -- that
+        # would discard a real, honestly-given answer with no trace of it.
+        job = dict(self.job)
+        job["demographic_questions"] = [{
+            "label": "What is your gender?", "required": False,
+            "fields": [{"name": "demo_gender2", "type": "multi_value_single_select", "values": [
+                {"label": "Man", "value": 1}, {"label": "Woman", "value": 2},
+                {"label": "Decline to self identify", "value": 3}]}],
+        }]
+        schema = gh.parse_schema(job)
+        bank = {"answers": [{"id": "g", "question": "What is your gender?", "value": "Female"}]}
+        packet, stats = gh.build_packet(schema, bank=bank)
+        self.assertNotIn("demo_gender2", packet.wire())
+        self.assertNotIn("demo_gender2", stats.decline_selected)
+        self.assertIn("demo_gender2", stats.needs_human)
+
+    def test_airbnb_style_gender_question_outside_demographic_questions_is_still_sensitive(self):
+        # Regression: a real posting (airbnb:8376045) puts "Gender" in the
+        # ordinary `questions` array, not the separate `demographic_questions`
+        # key. Structural-key-only detection would miss it entirely.
+        job = dict(self.job)
+        job["questions"] = list(job["questions"]) + [{
+            "label": "Gender", "required": True,
+            "fields": [{"name": "airbnb_gender", "type": "multi_value_single_select", "values": [
+                {"label": "Male", "value": 1}, {"label": "Female", "value": 2},
+                {"label": "Decline to Self Identify", "value": 3}]}],
+        }]
+        schema = gh.parse_schema(job)
+        by_key = {q.key: q for q in schema.questions}
+        self.assertTrue(by_key["airbnb_gender"].sensitive)
+
+    def test_merging_an_email_bank_entry_with_identity_bank_does_not_collide(self):
+        # Regression: identity_bank() always supplies an "Email" entry from
+        # applicant_email; a caller's own bank also naming "Email" used to
+        # make answer_for see two exact matches and refuse a fully-answerable
+        # required field.
+        job = {"questions": [{"label": "Email", "required": True, "fields": [
+            {"name": "email", "type": "input_text", "values": []}]}],
+            "demographic_questions": None, "location_questions": []}
+        schema = gh.parse_schema(job)
+        bank = {"answers": [{"id": "email2", "question": "Email", "value": "jane@example.com"}]}
+        packet, stats = gh.build_packet(schema, applicant_email="jane@example.com", bank=bank)
+        self.assertEqual(packet.wire().get("email"), "jane@example.com")
+        self.assertEqual(packet.deferred(), ())
+
+    def test_multi_select_with_more_than_one_matched_option_defers_rather_than_picks_one(self):
+        job = dict(self.job)
+        job["questions"] = [{
+            "label": "Which countries do you work from?", "required": True,
+            "fields": [{"name": "countries_multi", "type": "multi_value_multi_select", "values": [
+                {"label": "US", "value": 1}, {"label": "UK", "value": 2}, {"label": "France", "value": 3}]}],
+        }]
+        job["demographic_questions"] = []
+        job["location_questions"] = []
+        schema = gh.parse_schema(job)
+        bank = {"answers": [{"id": "c", "question": "Which countries do you work from?",
+                            "value": "US, UK"}]}
+        packet, stats = gh.build_packet(schema, bank=bank)
+        self.assertNotIn("countries_multi", packet.wire())
+        self.assertIn("countries_multi", stats.needs_human)
+
+    def test_abbreviation_with_periods_now_matches(self):
+        # Regression: normalize_label used to turn "U.S." into "u s" (a space,
+        # not a deletion), so it never equalled "us".
+        from openrecruiter.fillers.schema import match_option
+        opts = (("U.S.", 1), ("U.K.", 2))
+        self.assertEqual(match_option(opts, "US"), ("U.S.", 1))
+
 
 if __name__ == "__main__":
     unittest.main()

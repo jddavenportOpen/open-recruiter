@@ -27,11 +27,16 @@ def normalize_label(text: str) -> str:
     Kept separate from `apply.normalize` (which folds typography but keeps
     punctuation) because option labels are matched as whole normalized
     phrases, not scanned for inside page text -- "U.S." and "US" must compare
-    equal, which `apply.normalize` alone does not do.
+    equal, which `apply.normalize` alone does not do. Periods are DROPPED
+    rather than turned into a space (unlike other punctuation) precisely so
+    an acronym written with periods folds onto the same acronym without
+    them -- replacing "." with a space would instead turn "U.S." into "u s",
+    which still does not equal "us".
     """
     s = str(text or "").casefold()
     s = re.sub(r"\*\s*$", " ", s)                     # trailing "required" star
     s = re.sub(r"\((?:required|optional)\)", " ", s)
+    s = s.replace(".", "")
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
     return " ".join(s.split())
 
@@ -155,7 +160,7 @@ def match_option(options, want) -> tuple | None:
 # the human actually set still answers it (see each filler's `_fill_sensitive`
 # / `_fill_one`).
 EEO_LABEL_RE = re.compile(
-    r"ethnicit|\brace\b|racial|gender identity|^gender\b|sexual orientation|\bpronoun"
+    r"ethnicit|\brace\b|racial|\bgender\b|sexual orientation|\bpronoun"
     r"|disabilit|veteran|neurodivergent|which.*communit"
     r"|self.?identif|\bage\b.*(range|group)|what is your (current )?age",
     re.I)

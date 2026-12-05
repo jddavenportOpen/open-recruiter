@@ -133,8 +133,18 @@ class FillPlan:
 
 
 def _as_field(row: dict) -> FieldSpec:
+    # A real `<select>` and a radiogroup both resolve an answer to an OPTION
+    # the same way (`match_option` against `field.options`), but they are
+    # driven on screen completely differently: a radiogroup is a set of
+    # independently-clickable controls, each with its OWN dom id (the matched
+    # option's "id" IS the control to click); a `<select>` is ONE control
+    # whose id never changes, and the option's "id" here is actually its
+    # `value` attribute, passed to `select_option(value=...)`, never used as
+    # a selector. Collapsing both into one "select" kind made `fill_page`
+    # call `.check()` on a `<select>` and look up a CSS id equal to an option
+    # VALUE that is not a DOM id at all -- so they get distinct engine kinds.
     kind_map = {"radiogroup": "select", "checkboxgroup": "multi_select",
-               "yesno": "checkbox", "unknown": "text"}
+               "select": "native_select", "yesno": "checkbox", "unknown": "text"}
     kind = kind_map.get(row.get("kind"), row.get("kind") or "text")
     opts = tuple((o.get("label", ""), o.get("id")) for o in (row.get("options") or []))
     name = row.get("controlId") or row.get("fieldPath") or ""
@@ -183,20 +193,36 @@ def _fill_one(q: Question, bank: dict, model) -> FillAction:
         return FillAction(q.key, q.label, "check" if truthy else "uncheck",
                           control_id=field.name, value=str(truthy))
 
-    if kind in ("select", "multi_select"):
+    if kind in ("select", "multi_select", "native_select"):
+        def choice(picked, reason):
+            lbl, opt_value = picked
+            if kind == "native_select":
+                return FillAction(q.key, q.label, "choose", control_id=field.name,
+                                  value=opt_value, reason=reason)
+            return FillAction(q.key, q.label, "select", control_id=opt_value, value=lbl,
+                              reason=reason)
+
         if q.sensitive:
             a = answer_for(q.label, bank)
-            picked = match_option(field.options, a.value) if not a.needs_human else None
-            if picked is None:
-                decline = next((o for o in field.options if is_decline_option(o[0])), None)
-                if decline is not None:
-                    return FillAction(q.key, q.label, "select", control_id=decline[1],
-                                      value=decline[0], reason="declined to self-identify")
+            if not a.needs_human:
+                picked = match_option(field.options, a.value)
+                if picked is not None:
+                    return choice(picked, f"matched option {picked[0]!r}")
+                # A CONFIRMED answer that matches nothing on this form is not
+                # "the bank has nothing" -- it must defer, never fall through
+                # to the decline option and discard a real answer silently.
                 return FillAction(q.key, q.label, "needs_human", control_id=field.name,
-                                  reason="self-ID question with no confirmed answer and no "
-                                         "decline option on this form")
-            return FillAction(q.key, q.label, "select", control_id=picked[1], value=picked[0],
-                              reason=f"matched option {picked[0]!r}")
+                                  reason=(f"the bank answered this self-ID question as "
+                                         f"{a.value!r}, but no option on this form matches "
+                                         f"it -- a human resolves it, it is never silently "
+                                         f"declined in place of a real answer"))
+            decline = next((o for o in field.options if is_decline_option(o[0])), None)
+            if decline is not None:
+                return choice(decline, "declined to self-identify")
+            return FillAction(q.key, q.label, "needs_human", control_id=field.name,
+                              reason="self-ID question with no confirmed answer and no "
+                                     "decline option on this form")
+
         a = answer_for(q.label, bank)
         picked = match_option(field.options, a.value) if not a.needs_human else None
         if picked is None and model is not None:
@@ -209,8 +235,7 @@ def _fill_one(q: Question, bank: dict, model) -> FillAction:
         if picked is None:
             return FillAction(q.key, q.label, "needs_human", control_id=field.name,
                               reason="no bank or model answer matched an option on this control")
-        return FillAction(q.key, q.label, "select", control_id=picked[1], value=picked[0],
-                          reason=f"matched option {picked[0]!r}")
+        return choice(picked, f"matched option {picked[0]!r}")
 
     if kind == "file":
         # `plan_fill` handles the ONE case it can actually satisfy (a
@@ -296,6 +321,8 @@ def fill_page(page, plan: FillPlan) -> tuple:
                 pass        # default state; nothing to click
             elif act.verb == "select":
                 page.locator(f"#{_css_escape(act.control_id)}").check()
+            elif act.verb == "choose":
+                page.locator(f"#{_css_escape(act.control_id)}").select_option(value=act.value)
             elif act.verb == "upload":
                 page.locator(f"#{_css_escape(act.control_id)}").set_input_files(act.value)
             results.append((act, None))
