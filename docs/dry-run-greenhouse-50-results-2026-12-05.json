@@ -1,0 +1,894 @@
+[
+  {
+    "token": "stripe",
+    "job_id": "8138044",
+    "title": "Account Executive, AI Sales",
+    "required_fill_rate": 0.857,
+    "total_required": 14,
+    "filled_required": 12,
+    "needs_human": [
+      "cover_letter",
+      "question_68660105",
+      "question_68660107"
+    ]
+  },
+  {
+    "token": "stripe",
+    "job_id": "8332467",
+    "title": "Account Executive, AI Sales",
+    "required_fill_rate": 0.846,
+    "total_required": 13,
+    "filled_required": 11,
+    "needs_human": [
+      "cover_letter",
+      "question_70262903",
+      "question_70262905"
+    ]
+  },
+  {
+    "token": "stripe",
+    "job_id": "8238731",
+    "title": "Account Executive, AI Startups - Grower",
+    "required_fill_rate": 0.733,
+    "total_required": 15,
+    "filled_required": 11,
+    "needs_human": [
+      "cover_letter",
+      "question_69499516",
+      "question_69499515",
+      "question_69499517",
+      "question_69499518"
+    ]
+  },
+  {
+    "token": "stripe",
+    "job_id": "8274927",
+    "title": "Account Executive, Amer Platform (Growth Velocity)",
+    "required_fill_rate": 0.8,
+    "total_required": 15,
+    "filled_required": 12,
+    "needs_human": [
+      "cover_letter",
+      "question_69808506",
+      "question_69808508",
+      "question_69808509"
+    ]
+  },
+  {
+    "token": "stripe",
+    "job_id": "8215824",
+    "title": "Account Executive - Bridge",
+    "required_fill_rate": 0.8,
+    "total_required": 15,
+    "filled_required": 12,
+    "needs_human": [
+      "cover_letter",
+      "question_69301386",
+      "question_69301388",
+      "question_69301391"
+    ]
+  },
+  {
+    "token": "airbnb",
+    "job_id": "8365363",
+    "title": "Account Executive (Hotels)",
+    "required_fill_rate": 0.471,
+    "total_required": 17,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_70581080",
+      "question_70612836",
+      "question_70612837",
+      "question_70612838",
+      "question_70581081[]",
+      "question_70581084",
+      "question_70581085",
+      "question_70581086",
+      "question_70581087"
+    ]
+  },
+  {
+    "token": "airbnb",
+    "job_id": "8345532",
+    "title": "AirCover Specialist, Claims Experience",
+    "required_fill_rate": 0.5,
+    "total_required": 16,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_70380091",
+      "question_70380092",
+      "question_70416874",
+      "question_70380095",
+      "question_70380108",
+      "question_70380109",
+      "question_70380110",
+      "question_70380111"
+    ]
+  },
+  {
+    "token": "airbnb",
+    "job_id": "7789554",
+    "title": "Associate Legal Counsel, Japan",
+    "required_fill_rate": 0.571,
+    "total_required": 14,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_65340746",
+      "question_65340747",
+      "question_65340750",
+      "question_65340763",
+      "question_65340764",
+      "question_65340765"
+    ]
+  },
+  {
+    "token": "airbnb",
+    "job_id": "8376045",
+    "title": "Brand Marketing Intern, France",
+    "required_fill_rate": 0.421,
+    "total_required": 19,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_70731617",
+      "question_70731618",
+      "question_70731619",
+      "question_70731620",
+      "question_70731621",
+      "question_70731623",
+      "question_70731624",
+      "question_70731627",
+      "question_70731628",
+      "question_70731629",
+      "question_70731630"
+    ]
+  },
+  {
+    "token": "airbnb",
+    "job_id": "8242459",
+    "title": "Business Operations and Growth Lead, Asia",
+    "required_fill_rate": 0.5,
+    "total_required": 16,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_69533716",
+      "question_69533717",
+      "question_69533718",
+      "question_69533719",
+      "question_69533733",
+      "question_69533734",
+      "question_69533735",
+      "question_69533736"
+    ]
+  },
+  {
+    "token": "robinhood",
+    "job_id": "8379685",
+    "title": "Accounts Receivable Operations Analyst",
+    "required_fill_rate": 0.5,
+    "total_required": 12,
+    "filled_required": 6,
+    "needs_human": [
+      "cover_letter",
+      "question_70757960",
+      "question_70757961",
+      "question_70757962",
+      "question_70757963",
+      "question_70757964",
+      "question_70757965",
+      "question_70757966",
+      "question_70757967",
+      "question_70757968",
+      "question_70757969"
+    ]
+  },
+  {
+    "token": "robinhood",
+    "job_id": "8259642",
+    "title": "AML Investigator",
+    "required_fill_rate": 0.462,
+    "total_required": 13,
+    "filled_required": 6,
+    "needs_human": [
+      "cover_letter",
+      "question_69668159",
+      "question_69668160",
+      "question_69668161",
+      "question_69668162",
+      "question_69668163",
+      "question_69668164",
+      "question_69668165",
+      "question_69668166",
+      "question_69668167",
+      "question_69668168",
+      "question_69668169",
+      "question_69668170",
+      "question_69668171"
+    ]
+  },
+  {
+    "token": "robinhood",
+    "job_id": "6669758",
+    "title": "Android Engineer, Government Products",
+    "required_fill_rate": 0.462,
+    "total_required": 13,
+    "filled_required": 6,
+    "needs_human": [
+      "cover_letter",
+      "question_54527570",
+      "question_54527571",
+      "question_54527572",
+      "question_54527574",
+      "question_54527575",
+      "question_54527576",
+      "question_54527577",
+      "question_54527578",
+      "question_54527579",
+      "question_54527580",
+      "question_54527581",
+      "question_68238781"
+    ]
+  },
+  {
+    "token": "robinhood",
+    "job_id": "7350823",
+    "title": "Android Engineer, Money Experience",
+    "required_fill_rate": 0.462,
+    "total_required": 13,
+    "filled_required": 6,
+    "needs_human": [
+      "cover_letter",
+      "question_61045576",
+      "question_61045577",
+      "question_61045578",
+      "question_61045580",
+      "question_61045581",
+      "question_61045582",
+      "question_61045583",
+      "question_61045584",
+      "question_61045585",
+      "question_61045586",
+      "question_61045587"
+    ]
+  },
+  {
+    "token": "robinhood",
+    "job_id": "8202874",
+    "title": "Android Engineer, Social",
+    "required_fill_rate": 1.0,
+    "total_required": 5,
+    "filled_required": 5,
+    "needs_human": [
+      "cover_letter"
+    ]
+  },
+  {
+    "token": "gitlab",
+    "job_id": "8771512002",
+    "title": "Backend Engineer, GitLab Orbit",
+    "required_fill_rate": 0.444,
+    "total_required": 9,
+    "filled_required": 4,
+    "needs_human": [
+      "cover_letter",
+      "question_38115715002",
+      "question_38115709002",
+      "question_38115710002",
+      "question_38115711002",
+      "question_38115712002",
+      "question_38115713002",
+      "question_38115714002",
+      "question_38960386002"
+    ]
+  },
+  {
+    "token": "gitlab",
+    "job_id": "8962191002",
+    "title": "Backend Engineer (Go), Primitives: Workflow Engine",
+    "required_fill_rate": 0.5,
+    "total_required": 8,
+    "filled_required": 4,
+    "needs_human": [
+      "cover_letter",
+      "question_39368641002",
+      "question_39368643002",
+      "question_39368644002",
+      "question_39368645002",
+      "question_39368646002",
+      "question_39368647002",
+      "question_39379351002"
+    ]
+  },
+  {
+    "token": "gitlab",
+    "job_id": "8704363002",
+    "title": "Backend Engineer (Python),AI Engineering: Agent Foundations",
+    "required_fill_rate": 0.444,
+    "total_required": 9,
+    "filled_required": 4,
+    "needs_human": [
+      "cover_letter",
+      "question_37761130002",
+      "question_37761131002",
+      "question_37761132002",
+      "question_37761133002",
+      "question_37761134002",
+      "question_37761135002",
+      "question_37761136002",
+      "question_37878324002"
+    ]
+  },
+  {
+    "token": "gitlab",
+    "job_id": "8940898002",
+    "title": "Backend Engineer (Ruby), AI Engineering: AI Catalog ",
+    "required_fill_rate": 0.444,
+    "total_required": 9,
+    "filled_required": 4,
+    "needs_human": [
+      "cover_letter",
+      "question_39226371002",
+      "question_39226372002",
+      "question_39226373002",
+      "question_39226374002",
+      "question_39226375002",
+      "question_39226376002",
+      "question_39226377002",
+      "question_39245782002"
+    ]
+  },
+  {
+    "token": "gitlab",
+    "job_id": "8922427002",
+    "title": "Backend Engineer, Source Code: Repository Services (Ruby) ",
+    "required_fill_rate": 0.5,
+    "total_required": 8,
+    "filled_required": 4,
+    "needs_human": [
+      "cover_letter",
+      "question_39059780002",
+      "question_39059781002",
+      "question_39059782002",
+      "question_39059783002",
+      "question_39059784002",
+      "question_39059785002",
+      "question_39059786002"
+    ]
+  },
+  {
+    "token": "affirm",
+    "job_id": "8161169003",
+    "title": "Accounting Manager",
+    "required_fill_rate": 0.583,
+    "total_required": 12,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_34863555003",
+      "question_34863557003",
+      "question_34863559003",
+      "question_34863560003",
+      "question_34863561003",
+      "question_34863562003",
+      "question_34863563003",
+      "question_34863564003",
+      "question_34863566003",
+      "question_34863567003"
+    ]
+  },
+  {
+    "token": "affirm",
+    "job_id": "8202736003",
+    "title": "Affirm Bank Accounting Lead",
+    "required_fill_rate": 0.583,
+    "total_required": 12,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_35409484003",
+      "question_35409486003",
+      "question_35409488003",
+      "question_35409489003",
+      "question_35409490003",
+      "question_35409491003",
+      "question_35409492003",
+      "question_35409493003",
+      "question_35409495003",
+      "question_35409496003"
+    ]
+  },
+  {
+    "token": "affirm",
+    "job_id": "8202709003",
+    "title": "Affirm Bank Strategic Finance Lead",
+    "required_fill_rate": 0.583,
+    "total_required": 12,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_35409273003",
+      "question_35409275003",
+      "question_35409277003",
+      "question_35409278003",
+      "question_35409279003",
+      "question_35409280003",
+      "question_35409281003",
+      "question_35409282003",
+      "question_35409284003",
+      "question_35409285003"
+    ]
+  },
+  {
+    "token": "affirm",
+    "job_id": "8202705003",
+    "title": "Affirm Bank Treasury Manager",
+    "required_fill_rate": 0.583,
+    "total_required": 12,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_35409219003",
+      "question_35409221003",
+      "question_35409223003",
+      "question_35409224003",
+      "question_35409225003",
+      "question_35409226003",
+      "question_35409227003",
+      "question_35409228003",
+      "question_35409230003",
+      "question_35409231003"
+    ]
+  },
+  {
+    "token": "affirm",
+    "job_id": "8039471003",
+    "title": "Analyst, Early Career (Full Stack)",
+    "required_fill_rate": 0.583,
+    "total_required": 12,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_33202208003",
+      "question_33202210003",
+      "question_33202212003",
+      "question_33202213003",
+      "question_33202214003",
+      "question_33202215003",
+      "question_33202216003",
+      "question_33202217003",
+      "question_33202218003",
+      "question_33202220003"
+    ]
+  },
+  {
+    "token": "figma",
+    "job_id": "5426468004",
+    "title": "Account Executive, Enterprise",
+    "required_fill_rate": 0.6,
+    "total_required": 10,
+    "filled_required": 6,
+    "needs_human": [
+      "question_12497119004",
+      "question_12497120004",
+      "question_12497121004",
+      "question_12497122004",
+      "question_12497123004",
+      "question_12497125004",
+      "question_12497126004"
+    ]
+  },
+  {
+    "token": "figma",
+    "job_id": "5579204004",
+    "title": "Account Executive, Enterprise (Bengaluru, India)",
+    "required_fill_rate": 0.6,
+    "total_required": 10,
+    "filled_required": 6,
+    "needs_human": [
+      "question_13576519004",
+      "question_13576520004",
+      "question_13576521004",
+      "question_13576522004",
+      "question_13576523004",
+      "question_13576525004",
+      "question_13576526004"
+    ]
+  },
+  {
+    "token": "figma",
+    "job_id": "5783812004",
+    "title": "Account Executive, Enterprise (Berlin, Germany)",
+    "required_fill_rate": 0.6,
+    "total_required": 10,
+    "filled_required": 6,
+    "needs_human": [
+      "question_15261020004",
+      "question_15261021004",
+      "question_15261022004",
+      "question_15261023004",
+      "question_15261024004",
+      "question_15261026004",
+      "question_15261027004"
+    ]
+  },
+  {
+    "token": "figma",
+    "job_id": "5458801004",
+    "title": "Account Executive, Enterprise (London, United Kingdom)",
+    "required_fill_rate": 0.6,
+    "total_required": 10,
+    "filled_required": 6,
+    "needs_human": [
+      "question_12695588004",
+      "question_12695589004",
+      "question_12695590004",
+      "question_12695591004",
+      "question_12695592004",
+      "question_12695594004",
+      "question_12695595004"
+    ]
+  },
+  {
+    "token": "figma",
+    "job_id": "6231956004",
+    "title": "Account Executive, Enterprise (S\u00e3o Paulo, Brazil)",
+    "required_fill_rate": 0.6,
+    "total_required": 10,
+    "filled_required": 6,
+    "needs_human": [
+      "question_20362526004",
+      "question_20362528004",
+      "question_20362529004",
+      "question_20362530004",
+      "question_20362531004",
+      "question_20362532004",
+      "question_20362533004"
+    ]
+  },
+  {
+    "token": "asana",
+    "job_id": "8305286",
+    "title": "Administrative Business Partner",
+    "required_fill_rate": 0.5,
+    "total_required": 14,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_70048130",
+      "question_70048131",
+      "question_70048135",
+      "question_70048136",
+      "question_70048137",
+      "question_70048138",
+      "question_70048139",
+      "question_70048140",
+      "question_70048141",
+      "question_70048142"
+    ]
+  },
+  {
+    "token": "asana",
+    "job_id": "8194380",
+    "title": "AI GTM Account Executive",
+    "required_fill_rate": 0.5,
+    "total_required": 14,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_69118666",
+      "question_69118667",
+      "question_69118671",
+      "question_69118672",
+      "question_69118673",
+      "question_69118674",
+      "question_69118675",
+      "question_69118676",
+      "question_69118677",
+      "question_69118678"
+    ]
+  },
+  {
+    "token": "asana",
+    "job_id": "8092044",
+    "title": "Analytical Engineer",
+    "required_fill_rate": 0.467,
+    "total_required": 15,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_68292363",
+      "question_68292364",
+      "question_68292368",
+      "question_68292369",
+      "question_68292370",
+      "question_68292371",
+      "question_68328185",
+      "question_68523349",
+      "question_68523350",
+      "question_68523351",
+      "question_68659041"
+    ]
+  },
+  {
+    "token": "asana",
+    "job_id": "8177854",
+    "title": "Analytical Engineering Manager",
+    "required_fill_rate": 0.5,
+    "total_required": 14,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_68977944",
+      "question_68977945",
+      "question_68977949",
+      "question_68977950",
+      "question_68977951",
+      "question_68977952",
+      "question_68977953",
+      "question_68977954",
+      "question_68977955",
+      "question_68977956"
+    ]
+  },
+  {
+    "token": "asana",
+    "job_id": "8221174",
+    "title": "API Support Engineer",
+    "required_fill_rate": 0.5,
+    "total_required": 14,
+    "filled_required": 7,
+    "needs_human": [
+      "cover_letter",
+      "question_69344354",
+      "question_69344355",
+      "question_69344359",
+      "question_69344360",
+      "question_69344361",
+      "question_69344362",
+      "question_69344363",
+      "question_69344364",
+      "question_69344365",
+      "question_69344366"
+    ]
+  },
+  {
+    "token": "coinbase",
+    "job_id": "8175363",
+    "title": "Acceleration Programs Intern",
+    "required_fill_rate": 0.476,
+    "total_required": 21,
+    "filled_required": 10,
+    "needs_human": [
+      "cover_letter",
+      "question_69050588",
+      "question_69050589",
+      "question_68957452",
+      "question_68957453",
+      "question_68957454",
+      "question_68957455",
+      "question_68957456",
+      "question_68957459",
+      "question_68957460",
+      "question_68957461",
+      "question_68957462"
+    ]
+  },
+  {
+    "token": "coinbase",
+    "job_id": "8173991",
+    "title": "Accounting Intern",
+    "required_fill_rate": 0.5,
+    "total_required": 20,
+    "filled_required": 10,
+    "needs_human": [
+      "cover_letter",
+      "question_69051586",
+      "question_68945601",
+      "question_68945602",
+      "question_68945603",
+      "question_68945604",
+      "question_68945605",
+      "question_68945608",
+      "question_68945609",
+      "question_68945610",
+      "question_68945611"
+    ]
+  },
+  {
+    "token": "coinbase",
+    "job_id": "8360494",
+    "title": "Analyst II, Treasury Operations",
+    "required_fill_rate": 0.526,
+    "total_required": 19,
+    "filled_required": 10,
+    "needs_human": [
+      "cover_letter",
+      "question_70524461",
+      "question_70524462",
+      "question_70524463",
+      "question_70524464",
+      "question_70524465",
+      "question_70524466",
+      "question_70524469",
+      "question_70524470",
+      "question_70524471",
+      "question_70524472"
+    ]
+  },
+  {
+    "token": "coinbase",
+    "job_id": "8281622",
+    "title": "Analyst, Privacy (Privacy Assessments)",
+    "required_fill_rate": 0.455,
+    "total_required": 22,
+    "filled_required": 10,
+    "needs_human": [
+      "cover_letter",
+      "question_70113511",
+      "question_70113512",
+      "question_70113513",
+      "question_69873590",
+      "question_69873586",
+      "question_69873587",
+      "question_69873588",
+      "question_69873589",
+      "question_69873593",
+      "question_69873594",
+      "question_69873595",
+      "question_69873596"
+    ]
+  },
+  {
+    "token": "coinbase",
+    "job_id": "8175471",
+    "title": "Analytics Engineer Intern",
+    "required_fill_rate": 0.476,
+    "total_required": 21,
+    "filled_required": 10,
+    "needs_human": [
+      "cover_letter",
+      "question_69050031",
+      "question_68980083",
+      "question_68958422",
+      "question_68958423",
+      "question_68958424",
+      "question_68958425",
+      "question_68958426",
+      "question_68958429",
+      "question_68958430",
+      "question_68958431",
+      "question_68958432"
+    ]
+  },
+  {
+    "token": "brex",
+    "job_id": "8950778002",
+    "title": "Accounting Partnerships Manager",
+    "required_fill_rate": 0.571,
+    "total_required": 14,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_39294249002",
+      "question_39294250002",
+      "question_39294251002",
+      "question_39294252002",
+      "question_39294255002",
+      "question_39294256002",
+      "question_39294257002",
+      "question_39294258002",
+      "question_39294259002",
+      "question_39294260002",
+      "question_39294261002",
+      "question_39409925002"
+    ]
+  },
+  {
+    "token": "brex",
+    "job_id": "8950781002",
+    "title": "Accounting Partnerships Manager",
+    "required_fill_rate": 0.571,
+    "total_required": 14,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_39294275002",
+      "question_39294276002",
+      "question_39294277002",
+      "question_39294278002",
+      "question_39294281002",
+      "question_39294282002",
+      "question_39294283002",
+      "question_39294284002",
+      "question_39294285002",
+      "question_39294286002",
+      "question_39294287002",
+      "question_39409921002"
+    ]
+  },
+  {
+    "token": "brex",
+    "job_id": "8956699002",
+    "title": "Account Manager I",
+    "required_fill_rate": 0.571,
+    "total_required": 14,
+    "filled_required": 8,
+    "needs_human": [
+      "cover_letter",
+      "question_39323083002",
+      "question_39323084002",
+      "question_39323085002",
+      "question_39323086002",
+      "question_39323089002",
+      "question_39323090002",
+      "question_39323091002",
+      "question_39323092002",
+      "question_39323093002",
+      "question_39323094002",
+      "question_39410140002"
+    ]
+  },
+  {
+    "token": "brex",
+    "job_id": "8606885002",
+    "title": "AI Engineer, Ecosystem",
+    "required_fill_rate": 0.455,
+    "total_required": 11,
+    "filled_required": 5,
+    "needs_human": [
+      "cover_letter",
+      "question_37096508002",
+      "question_37096509002",
+      "question_37096510002",
+      "question_37096511002",
+      "question_37096514002",
+      "question_37096515002",
+      "question_37096516002",
+      "question_37096517002",
+      "question_37096518002",
+      "question_37096519002",
+      "question_37878687002",
+      "question_39409930002"
+    ]
+  },
+  {
+    "token": "brex",
+    "job_id": "8606845002",
+    "title": "AI Engineer, Workbench",
+    "required_fill_rate": 0.455,
+    "total_required": 11,
+    "filled_required": 5,
+    "needs_human": [
+      "cover_letter",
+      "question_37096604002",
+      "question_37096605002",
+      "question_37096606002",
+      "question_37096607002",
+      "question_37096608002",
+      "question_37096611002",
+      "question_37096612002",
+      "question_37096613002",
+      "question_37096614002",
+      "question_37096615002",
+      "question_39409928002"
+    ]
+  },
+  {
+    "token": "ramp",
+    "job_id": "8042562003",
+    "title": "Copy of Chief Legal Officer",
+    "required_fill_rate": 1.0,
+    "total_required": 5,
+    "filled_required": 5,
+    "needs_human": [
+      "cover_letter",
+      "question_33231781003",
+      "question_33231782003",
+      "question_33231783003"
+    ]
+  }
+]

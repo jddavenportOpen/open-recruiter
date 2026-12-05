@@ -1,0 +1,30 @@
+[
+  {"fieldPath": "_systemfield_name", "label": "Name", "required": true, "kind": "text", "options": [], "controlId": "_systemfield_name"},
+  {"fieldPath": "_systemfield_email", "label": "Email", "required": true, "kind": "text", "options": [], "controlId": "_systemfield_email"},
+  {"fieldPath": "_systemfield_resume", "label": "Resume", "required": false, "kind": "file", "options": [], "controlId": "_systemfield_resume"},
+  {"fieldPath": "2f73c135-4c72-40cf-84bc-ba7700192f2f", "label": "LinkedIn Profile", "required": true, "kind": "text", "options": [], "controlId": "2f73c135-4c72-40cf-84bc-ba7700192f2f"},
+  {"fieldPath": "c96f681c-a8cf-4bf2-b6cf-fc08420a01d8", "label": "Do you currently live in the EMEA timezone? If not, please explain why you're applying", "required": false, "kind": "text", "options": [], "controlId": "c96f681c-a8cf-4bf2-b6cf-fc08420a01d8"},
+  {"fieldPath": "_systemfield_location", "label": "Which country do you intend to work from?", "required": true, "kind": "text", "options": [], "controlId": "_systemfield_location"},
+  {"fieldPath": "9dbddae8-2594-40be-b4b9-92420e945f18", "label": "Will you now or in the future require sponsorship for employment visa status to work in this location?", "required": true, "kind": "yesno", "options": [], "controlId": "9dbddae8-2594-40be-b4b9-92420e945f18"},
+  {"fieldPath": "f890254e-5bf6-483d-87cb-a8cb9ec59a83", "label": "Describe the best engineer you've worked with, someone else in your top 5, and the difference between the two.", "required": true, "kind": "textarea", "options": [], "controlId": "f890254e-5bf6-483d-87cb-a8cb9ec59a83"},
+  {"fieldPath": "5668eabe-daee-426a-bfac-e22ee07a4a5e", "label": "What is something you've built that you're particularly proud of?", "required": true, "kind": "textarea", "options": [], "controlId": "5668eabe-daee-426a-bfac-e22ee07a4a5e"},
+  {"fieldPath": "cf0f1bc7-7ce6-4eb3-aebc-b6562141cb68", "label": "What is your current age?", "required": false, "kind": "radiogroup", "options": [
+    {"label": "Under 30", "id": "r0"}, {"label": "30-39", "id": "r1"}, {"label": "40-49", "id": "r2"},
+    {"label": "50-59", "id": "r3"}, {"label": "60 or older", "id": "r4"}, {"label": "I prefer not to answer", "id": "r5"}
+  ], "controlId": null},
+  {"fieldPath": "8d7dcc65-3a0b-476a-b679-574b869780bb", "label": "What is your gender identity?", "required": false, "kind": "radiogroup", "options": [
+    {"label": "Man", "id": "g0"}, {"label": "Woman", "id": "g1"}, {"label": "Non-Binary", "id": "g2"},
+    {"label": "Another Gender Identity", "id": "g3"}, {"label": "I prefer not to answer", "id": "g4"}
+  ], "controlId": null},
+  {"fieldPath": "1e21d43f-548e-481a-ethnicity", "label": "Which ethnicity(ies) do you identify with? Please select all that apply.", "required": false, "kind": "checkboxgroup", "options": [
+    {"label": "Asian or Asian American", "id": "e0"}, {"label": "Black or African American", "id": "e1"},
+    {"label": "Hispanic or Latine", "id": "e2"}, {"label": "Indigenous or Native American", "id": "e3"},
+    {"label": "Native Hawaiian or Other Pacific Islander", "id": "e4"}, {"label": "White", "id": "e5"},
+    {"label": "Other", "id": "e6"}, {"label": "I prefer not to answer", "id": "e7"}
+  ], "controlId": null},
+  {"fieldPath": "a76e67f9-eeb8-4d06-communities", "label": "Which of the following communities do you belong to? Please select all that apply.", "required": false, "kind": "checkboxgroup", "options": [
+    {"label": "Person with disability", "id": "c0"}, {"label": "Neurodivergent", "id": "c1"},
+    {"label": "Veteran", "id": "c2"}, {"label": "Parent", "id": "c3"}, {"label": "Refugee or immigrant", "id": "c4"},
+    {"label": "None of the above", "id": "c5"}, {"label": "I prefer not to answer", "id": "c6"}
+  ], "controlId": null}
+]
